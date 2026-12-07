@@ -23,6 +23,7 @@ Website latihan *English Proficiency Test* (EPrT) yang ringan, tanpa instalasi, 
 | 🎧 | **Listening dengan suara** | Dialog dan monolog dibacakan otomatis lewat *Web Speech API*. Transkrip muncul setelah kamu menjawab, dan baris yang sedang dibacakan disorot. |
 | ✍️ | **Grammar lengkap** | Mode *Fill-in the Blank*, *Find the Error*, dan latihan per topik (14 topik grammar). |
 | 📖 | **Reading akademik** | Teks bacaan dengan soal *main idea*, *vocabulary*, *reference*, dan *inference*. |
+| ⚡ | **Main Cepat** | Paket singkat untuk tahu nilai dengan cepat: 15 soal campuran (5 Listening + 5 Grammar + 5 Reading), atau 10 soal per bagian. Hasil ditampilkan per bagian. |
 | ⏱️ | **Simulasi tes** | Format mirip tes asli: waktu per bagian, audio maksimal 2× putar, kunci jawaban baru muncul setelah selesai. |
 | 💡 | **Pembahasan di setiap soal** | Penjelasan berbahasa Indonesia: kenapa jawaban benar, dan jebakan apa yang perlu diwaspadai. |
 | 🏆 | **Gamifikasi** | Poin (XP), level, streak, akurasi, efek suara, dan confetti 🎉 |

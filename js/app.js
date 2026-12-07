@@ -73,6 +73,33 @@
     return out;
   }
 
+  /* Main Cepat: paket pendek per bagian atau campuran, supaya nilai cepat keluar. */
+  const groupBy = (items) => { const g = {}; items.forEach((it) => (g[it.ctx.id] = g[it.ctx.id] || []).push(it)); return shuffle(Object.values(g)); };
+  function quickListening(n) {
+    const all = listeningItems();
+    const short = shuffle(all.filter((it) => it.ctx.id.startsWith("s")));
+    if (n < 8) return short.slice(0, n);
+    // Sebagian besar short dialogue, ditambah 3 soal dari satu long dialogue / monolog.
+    const longGroup = groupBy(all.filter((it) => !it.ctx.id.startsWith("s")))[0] || [];
+    const tail = longGroup.slice(0, 3);
+    return [...short.slice(0, n - tail.length), ...tail];
+  }
+  function quickReading(n) {
+    // Satu teks per paket agar tidak perlu membaca banyak bacaan.
+    const out = [];
+    for (const pi of shuffle(D.reading.map((_, i) => i))) {
+      if (out.length >= n) break;
+      out.push(...readingItems(pi).slice(0, n - out.length));
+    }
+    return out;
+  }
+  function quickItems(sec) {
+    if (sec === "listening") return quickListening(10);
+    if (sec === "grammar") return shuffle(grammarItems()).slice(0, 10);
+    if (sec === "reading") return quickReading(10);
+    return [...quickListening(5), ...shuffle(grammarItems()).slice(0, 5), ...quickReading(5)];
+  }
+
   /* ---------------- speech (Listening) ---------------- */
   const TTS = {
     ok: "speechSynthesis" in window,
@@ -208,7 +235,7 @@
             <h1>Latihan EPrT jadi <span class="hl">seru!</span></h1>
             <p class="lede">Jawab soal Listening, Grammar, dan Reading, kumpulkan poin, jaga streak, dan pelajari pembahasan berbahasa Indonesia di setiap soal.</p>
             <div class="hero-cta">
-              <button class="btn btn-gold btn-lg" data-act="practice" data-sec="grammar" data-sub="quick">${I("zap", "fill")} Main Cepat (10 soal)</button>
+              <button class="btn btn-gold btn-lg" data-act="practice" data-sec="mix" data-sub="quick" title="5 Listening + 5 Grammar + 5 Reading">${I("zap", "fill")} Main Cepat (15 soal campuran)</button>
               <button class="btn btn-ghost btn-lg" data-act="scroll-modes">Pilih mode ${I("chevronDown")}</button>
             </div>
           </div>
@@ -233,7 +260,10 @@
             <h3>Listening</h3>
             <p>Dengarkan dialog & monolog, lalu jawab. Transkrip muncul setelah menjawab.</p>
             <span class="meta">${nL} soal · ${D.listening.short.length} short · ${D.listening.long.length + D.listening.talks.length} long/talk</span>
-            <div class="chips"><button class="chip solid" data-act="practice" data-sec="listening">${I("play", "fill")} Main</button></div>
+            <div class="chips">
+              <button class="chip solid" data-act="practice" data-sec="listening">${I("play", "fill")} Semua</button>
+              <button class="chip" data-act="practice" data-sec="listening" data-sub="quick">${I("zap", "fill")} Cepat 10</button>
+            </div>
           </div>
           <div class="mode m-gram">
             <div class="mode-icon">${I("pencil")}</div>
@@ -242,6 +272,7 @@
             <span class="meta">${g.length} soal · ${nStruct} fill-in · ${nErr} error</span>
             <div class="chips">
               <button class="chip solid" data-act="practice" data-sec="grammar">${I("play", "fill")} Semua</button>
+              <button class="chip" data-act="practice" data-sec="grammar" data-sub="quick">${I("zap", "fill")} Cepat 10</button>
               <button class="chip" data-act="practice" data-sec="grammar" data-sub="structure">Fill-in</button>
               <button class="chip" data-act="practice" data-sec="grammar" data-sub="error">Find Error</button>
             </div>
@@ -259,6 +290,7 @@
             <span class="meta">${nR} soal · ${D.reading.length} teks</span>
             <div class="chips">
               <button class="chip solid" data-act="practice" data-sec="reading">${I("play", "fill")} Semua</button>
+              <button class="chip" data-act="practice" data-sec="reading" data-sub="quick">${I("zap", "fill")} Cepat 10</button>
               ${D.reading.map((p, i) => `<button class="chip" data-act="practice" data-sec="reading" data-sub="${i}" title="${esc(p.title)}">Teks ${i + 1}</button>`).join("")}
             </div>
           </div>
@@ -652,8 +684,8 @@
         startSimulation(); break;
       case "practice": {
         const sec = b.dataset.sec, sub = b.dataset.sub;
-        let items, title = "Latihan " + SECTION_NAMES[sec];
-        if (sub === "quick") { items = shuffle(grammarItems()).slice(0, 10); title = "Main Cepat"; }
+        let items, title = "Latihan " + (SECTION_NAMES[sec] || "");
+        if (sub === "quick") { items = quickItems(sec); title = sec === "mix" ? "Main Cepat · Campuran" : "Main Cepat · " + SECTION_NAMES[sec]; }
         else if (sec === "listening") items = listeningItems();
         else if (sec === "grammar") { items = grammarItems(sub); if (sub) title += sub === "structure" ? " · Fill-in" : " · Find Error"; }
         else { items = readingItems(sub != null ? +sub : null); if (sub != null) title += " · Teks " + (+sub + 1); }
